@@ -105,7 +105,7 @@ Clone or download this repo and place it into your ComfyUI custom nodes director
 ComfyUI/custom_nodes/LTX2MPSEasyPrompt-LD/
 ├── LTX2MPSEasyPromptLD.py
 ├── LTX2MPSVisionEasyPromptLD.py
-└── __init__.py
+└── **init**.py
 
 Or clone directly:
 
@@ -121,6 +121,7 @@ pip install -r requirements.txt
 Restart ComfyUI. Find the nodes under: Add Node → LTX2 → LTX-2 MPS Easy Prompt By Blackest
 
 2️⃣ What’s included
+
 - `LTX2MPSVisionEasyPromptLD.py` — vision describe node for image-to-scene text
 - `LTX2MPSEasyPromptLD.py` — prompt architect node for generating structured LTX-2 prompts
 
@@ -135,9 +136,10 @@ Once downloaded, flip `offline_mode` back to true
 After your models have downloaded, paste the snapshot folder paths into the node. This enables fully offline operation with zero network calls.
 
 Path fields on the node:
+
 - `local_path_8b` — NeuralDaredevil 8B snapshot folder
 - `local_path_3b` — Llama 3.2 3B snapshot folder
-- `local_path_14b` — Qwen3 14B snapshot folder
+- `local_path_14b` — Qwen3 14B snapshot folder (maybe problematic)
 
 Windows example:
 
