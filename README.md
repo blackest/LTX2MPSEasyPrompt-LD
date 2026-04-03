@@ -1,11 +1,9 @@
 # LTX2EasyPrompt-LD
 
+This is an MPS first version of LTXEasyPrompt-LD, the original node was CUDA or CPU these nodes are MPS or CPU so they can run on a PC but they will be very slow on the otherhand they will not use your vram.
 
-
-<img width="244" height="326" alt="image" src="https://github.com/user-attachments/assets/43f5cda0-c13a-491f-a13b-586e1cc51c55" />
-
-
-<img width="560" height="406" alt="image" src="https://github.com/user-attachments/assets/872cbf72-398d-4727-bb58-b12de93bbec2" />
+For mac users these nodes should address your unified Memory and assign the GPU to work with the
+LLM models. There is a considerable speedup from 58 secs a token to 3-4 tokens a second. Basically the original was unusable on a mac taking around 4 hours to build a prompt while this version will prompt in about a minute 180-240 tokens.
 
 New features in this release
 
@@ -22,8 +20,6 @@ On — the LLM invents natural spoken dialogue woven into the scene as inline pr
 
 ⚡ Bypass / direct mode
 Flip the toggle and your text goes straight to the positive encoder with zero LLM processing. Full manual control when you want it, one click to switch back. Zero VRAM cost in bypass mode.
-
-
 
 How it works
 Step 1 — Vision node analyses your starting frame
@@ -47,12 +43,6 @@ You just tell it what should happen next:
 "she slowly turns to face the camera and smiles"
 
 And it writes a full cinematic prompt that matches your actual image — correct lighting, correct shot framing, correct subject — and flows naturally from there.
-
-
-
-
-
-
 
 A ComfyUI custom node that turns plain English descriptions into fully structured, cinema-ready prompts for LTX-2 video generation — powered by a local, uncensored LLM with zero internet dependency after setup.
 
@@ -106,13 +96,12 @@ Dialogue matches the energy of the scene
 Prompt structure follows LTX-2's preferred order: style → camera → character → scene → action → movement → audio
 Pacing is automatically adjusted so the prompt fills your clip correctly without over-writing
 
-
 ⚙️ Setup
 1️⃣ Install
 Clone or download this repo and drop the folder into your ComfyUI custom nodes directory:
 ComfyUI/custom_nodes/LTX2EasyPrompt-LD/
 ├── LTX2EasyPromptLD.py
-└── __init__.py
+└── **init**.py
 Or clone directly:
 bashcd ComfyUI/custom_nodes
 git clone https://github.com/seanhan19911990-source/LTX2EasyPrompt-LD
@@ -124,7 +113,6 @@ Set offline_mode → false
 Pick your model from the dropdown
 Hit generate — it auto-downloads from HuggingFace
 Once downloaded, flip offline_mode back to true
-
 
 3️⃣ ⚠️ IMPORTANT — Set Your Local Paths For Full Offline Mode
 After your models have downloaded, you need to find their snapshot folders on your machine and paste the paths into the node. This is what allows fully offline operation with zero network calls.
@@ -141,14 +129,12 @@ Navigate to C:\Users\YOUR_USERNAME\.cache\huggingface\hub\
 Open the model folder → open snapshots → copy the full path of the hash folder inside
 Paste it into the matching field on the node
 
-
 ⚠️ If you leave these fields blank and have offline_mode ON, the node will try to load from HF cache which may still cause network errors on some setups. Always fill in both paths for guaranteed offline operation.
 
-
 4️⃣ Wire It Up
-PROMPT  ──→  LTX-2 text/prompt input
-FRAMES  ──→  Set_frames node
-PREVIEW ──→  Preview Text node (optional)
+PROMPT ──→ LTX-2 text/prompt input
+FRAMES ──→ Set_frames node
+PREVIEW ──→ Preview Text node (optional)
 
 5️⃣ Generate
 Type your idea in plain English. Set your frame count. Hit generate. That's it.
