@@ -1,9 +1,10 @@
 # LTX2EasyPrompt-LD
 
-This is an MPS first version of LTXEasyPrompt-LD, the original node was CUDA or CPU these nodes are MPS or CPU so they can run on a PC but they will be very slow on the otherhand they will not use your vram.
+This is an MPS-first version of LTXEasyPrompt-LD. The original node was CUDA/CPU only; these nodes are designed for MPS or CPU so they can run on Mac and other systems without using GPU VRAM.
 
-For mac users these nodes should address your unified Memory and assign the GPU to work with the
-LLM models. There is a considerable speedup from 58 secs a token to 3-4 tokens a second. Basically the original was unusable on a mac taking around 4 hours to build a prompt while this version will prompt in about a minute 180-240 tokens.
+On macOS, the nodes should work better with unified memory and assign the GPU to the LLM models. There is a considerable speedup from around 58 seconds per token to 3-4 tokens per second. The original was effectively unusable on a Mac, taking around 4 hours to build a prompt; this version can generate 180-240 tokens in about a minute.
+
+This version uses different classes from LoRaDaddy's version so both can co-exist on the same system without clashing. The `MPS` suffix in the node name makes it easy to identify the MPS-ready version.
 
 New features in this release
 
@@ -97,44 +98,65 @@ Prompt structure follows LTX-2's preferred order: style → camera → character
 Pacing is automatically adjusted so the prompt fills your clip correctly without over-writing
 
 ⚙️ Setup
+
 1️⃣ Install
-Clone or download this repo and drop the folder into your ComfyUI custom nodes directory:
-ComfyUI/custom_nodes/LTX2EasyPrompt-LD/
-├── LTX2EasyPromptLD.py
-└── **init**.py
+Clone or download this repo and place it into your ComfyUI custom nodes directory:
+
+ComfyUI/custom_nodes/LTX2MPSEasyPrompt-LD/
+├── LTX2MPSEasyPromptLD.py
+├── LTX2MPSVisionEasyPromptLD.py
+└── __init__.py
+
 Or clone directly:
-bashcd ComfyUI/custom_nodes
-git clone https://github.com/seanhan19911990-source/LTX2EasyPrompt-LD
-Restart ComfyUI. Find the node under: Add Node → LTX2 → LTX-2 Easy Prompt By LoRa-Daddy
 
-2️⃣ First Run — Download Your Model
+bash
+cd ComfyUI/custom_nodes
+git clone https://github.com/blackest/LTX2MPSEasyPrompt-LD
 
-Set offline_mode → false
+Install the Python dependencies:
+
+bash
+pip install -r requirements.txt
+
+Restart ComfyUI. Find the nodes under: Add Node → LTX2 → LTX-2 MPS Easy Prompt By Blackest
+
+2️⃣ What’s included
+- `LTX2MPSVisionEasyPromptLD.py` — vision describe node for image-to-scene text
+- `LTX2MPSEasyPromptLD.py` — prompt architect node for generating structured LTX-2 prompts
+
+3️⃣ First run — download your model
+
+Set `offline_mode` → false
 Pick your model from the dropdown
 Hit generate — it auto-downloads from HuggingFace
-Once downloaded, flip offline_mode back to true
+Once downloaded, flip `offline_mode` back to true
 
-3️⃣ ⚠️ IMPORTANT — Set Your Local Paths For Full Offline Mode
-After your models have downloaded, you need to find their snapshot folders on your machine and paste the paths into the node. This is what allows fully offline operation with zero network calls.
-At the bottom of the node you will see two path fields:
-local_path_8b — paste the full path to your NeuralDaredevil 8B snapshot folder
-local_path_3b — paste the full path to your Llama 3.2 3B snapshot folder
-Your paths will look something like this — but with your own Windows username and your own hash folder name:
+4️⃣ ⚠️ IMPORTANT — Set your local paths for full offline mode
+After your models have downloaded, paste the snapshot folder paths into the node. This enables fully offline operation with zero network calls.
+
+Path fields on the node:
+- `local_path_8b` — NeuralDaredevil 8B snapshot folder
+- `local_path_3b` — Llama 3.2 3B snapshot folder
+- `local_path_14b` — Qwen3 14B snapshot folder
+
+Windows example:
+
 C:\Users\YOUR_USERNAME\.cache\huggingface\hub\models--mlabonne--NeuralDaredevil-8B-abliterated\snapshots\YOUR_HASH_FOLDER
 C:\Users\YOUR_USERNAME\.cache\huggingface\hub\models--huihui-ai--Llama-3.2-3B-Instruct-abliterated\snapshots\YOUR_HASH_FOLDER
-To find your exact paths:
+C:\Users\YOUR_USERNAME\.cache\huggingface\hub\models--huihui-ai--Huihui-Qwen3-14B-abliterated-v2\snapshots\YOUR_HASH_FOLDER
 
-Open File Explorer
-Navigate to C:\Users\YOUR_USERNAME\.cache\huggingface\hub\
-Open the model folder → open snapshots → copy the full path of the hash folder inside
-Paste it into the matching field on the node
+macOS / Linux example:
 
-⚠️ If you leave these fields blank and have offline_mode ON, the node will try to load from HF cache which may still cause network errors on some setups. Always fill in both paths for guaranteed offline operation.
+~/.cache/huggingface/hub/models--mlabonne--NeuralDaredevil-8B-abliterated/snapshots/YOUR_HASH_FOLDER
+~/.cache/huggingface/hub/models--huihui-ai--Llama-3.2-3B-Instruct-abliterated/snapshots/YOUR_HASH_FOLDER
+~/.cache/huggingface/hub/models--huihui-ai--Huihui-Qwen3-14B-abliterated-v2/snapshots/YOUR_HASH_FOLDER
 
-4️⃣ Wire It Up
+If you leave these fields blank and `offline_mode` is ON, the node may still try to load from the HuggingFace cache and could produce network errors on some setups.
+
+5️⃣ Wire it up
 PROMPT ──→ LTX-2 text/prompt input
 FRAMES ──→ Set_frames node
 PREVIEW ──→ Preview Text node (optional)
 
-5️⃣ Generate
-Type your idea in plain English. Set your frame count. Hit generate. That's it.
+6️⃣ Generate
+Type your idea in plain English. Set your frame count. Hit generate.
