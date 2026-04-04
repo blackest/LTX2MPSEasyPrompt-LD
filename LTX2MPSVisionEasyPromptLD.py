@@ -220,24 +220,30 @@ class LTX2MPSVisionDescribe:
         print(f"[VisionDescribe] Output: {len(description.split())} words.")
 
         if not keep_model_loaded:
-            # ── Unload immediately if requested ───────────────────────────────
-            print("[VisionDescribe] Unloading to free VRAM...")
-            try:
-                _INSTANCE["model"].to("cpu")
-            except Exception:
-                pass
-            _INSTANCE["model"]     = None
-            _INSTANCE["processor"] = None
-            _INSTANCE["source"]    = None
-            gc.collect()
-            # Clean up MPS/CUDA memory
-            if torch.backends.mps.is_available():
-                torch.mps.empty_cache()
-            elif torch.cuda.is_available():
-                torch.cuda.empty_cache()
-                torch.cuda.synchronize()
-                torch.cuda.empty_cache()
-            print("[VisionDescribe] VRAM cleared.")
+            self.unload_model()
+            #print("[VisionDescribe] Unloading to free VRAM...")
+            #try:
+            #    if torch.backends.mps.is_available():
+            #        # On Mac/MPS: just delete and clear MPS cache, no CPU move
+            #        pass
+            #    elif torch.cuda.is_available():
+            #        # On CUDA: move to CPU first if not already
+            #        if _INSTANCE["model"] is not None and _INSTANCE["model"].device.type != "cpu":
+            #            _INSTANCE["model"].to("cpu")
+            #    # For all devices: clear instance and memory/caches
+            #    _INSTANCE["model"] = None
+            #    _INSTANCE["processor"] = None
+            #    _INSTANCE["source"] = None
+            #    gc.collect()
+            #    if torch.backends.mps.is_available():
+            #        torch.mps.empty_cache()
+            #    if torch.cuda.is_available():
+            #        torch.cuda.empty_cache()
+            #        torch.cuda.synchronize()
+            #        torch.cuda.empty_cache()
+            #except Exception:
+            #    pass
+            #print("[VisionDescribe] VRAM cleared.")
 
         return (description,)
 
