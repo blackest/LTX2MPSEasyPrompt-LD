@@ -246,8 +246,49 @@ class LTX2MPSVisionDescribe:
             #print("[VisionDescribe] VRAM cleared.")
 
         return (description,)
+    def unload_model(self):
+        global _INSTANCE
+        print("[VisionDescribe] Unloading model...")
+        try:
+            if torch.cuda.is_available() and _INSTANCE["model"] is not None:
+                _INSTANCE["model"].to("cpu")
+            _INSTANCE["model"] = None
+            _INSTANCE["processor"] = None
+            _INSTANCE["source"] = None
+            gc.collect()
+            if torch.backends.mps.is_available():
+                torch.mps.empty_cache()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+                torch.cuda.synchronize()
+                torch.cuda.empty_cache()
+        except Exception:
+            pass
+        print("[VisionDescribe] VRAM cleared.")
 
+class LTX2UnloadModel:
+    """Utility node to manually free VRAM when keep_model_loaded is True."""
 
+    @classmethod
+    def INPUT_TYPES(s):
+        return {"required": {}}
+
+    RETURN_TYPES = ()
+    FUNCTION = "unload"
+    CATEGORY = "LTX2"
+    OUTPUT_NODE = True
+
+    def unload(self):
+        # Walk all live LTX2MPSVisionDescribe instances and unload them
+        import gc
+        unloaded = 0
+        for obj in gc.get_objects():
+            if isinstance(obj, LTX2MPSVisionDescribe) and obj.model is not None:
+                obj.unload_model()
+                unloaded += 1
+        print(f"[LTX2] Unload node: freed {unloaded} model instance(s).")
+        return {}
+    
 NODE_CLASS_MAPPINGS = {
     "LTX2MPSVisionDescribe": LTX2MPSVisionDescribe,
 }
